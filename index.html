@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ترجمان</title>
+<meta name="description" content="ترجمة حوارات الألعاب من الإنجليزي للعربي مباشرة بكاميرا الجوال">
+<meta name="theme-color" content="#120a1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ترجمان">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- Start screen -->
+<section id="home" class="view">
+  <header class="hero">
+    <img src="icons/icon-192.png" alt="" width="72" height="72">
+    <h1>ترجمان</h1>
+    <p>وجّه كاميرا الجوال على التلفزيون، وتطلع لك حوارات اللعبة بالعربي أول بأول.</p>
+  </header>
+  <div class="steps">
+    <div class="step"><b>1</b><span>في اللعبة شغّل الترجمة الإنجليزية (Subtitles) وكبّر خطها.</span></div>
+    <div class="step"><b>2</b><span>حط الجوال أو الآيباد على حامل قدام التلفزيون، الكاميرا الخلفية على الشاشة.</span></div>
+    <div class="step"><b>3</b><span>اضغط ابدأ، وحرّك المربع الوردي فوق مكان الترجمة الإنجليزية.</span></div>
+  </div>
+  <button id="go" class="big" type="button">ابدأ الترجمة</button>
+  <p id="homeMsg" class="msg" role="status"></p>
+  <button id="openLog" class="ghost" type="button">سجل الحوارات</button>
+  <p class="small">الترجمة تحتاج إنترنت. قراءة الشاشة تصير داخل جهازك، وما يطلع منه إلا الجملة الإنجليزية عشان تترجم.</p>
+</section>
+
+<!-- Live reader -->
+<section id="live" class="view" hidden>
+  <div id="stage">
+    <video id="cam" playsinline muted autoplay></video>
+    <div id="box" aria-label="منطقة الترجمة الإنجليزية">
+      <span class="h tl"></span><span class="h tr"></span><span class="h bl"></span><span class="h br"></span>
+    </div>
+    <div id="pill" role="status">جاري التجهيز...</div>
+  </div>
+  <div id="sub" aria-live="polite">
+    <p id="ar" class="idle">انتظر أول جملة...</p>
+    <p id="en" dir="ltr"></p>
+  </div>
+  <nav class="bar">
+    <button id="pause" type="button">إيقاف مؤقت</button>
+    <button id="hideCam" type="button" aria-pressed="false">الترجمة فقط</button>
+    <button id="openSet" type="button">الإعدادات</button>
+    <button id="openLog2" type="button">السجل</button>
+    <button id="exit" type="button">خروج</button>
+  </nav>
+</section>
+
+<!-- Settings sheet -->
+<dialog id="set">
+  <form method="dialog" class="sheet">
+    <h2>الإعدادات</h2>
+    <label>حجم الخط <output id="sizeOut"></output>
+      <input id="size" type="range" min="18" max="64" step="2" value="30"></label>
+    <fieldset><legend>لون الخط</legend>
+      <div class="chips" id="colors"></div></fieldset>
+    <label>عتمة الخلفية <output id="bgOut"></output>
+      <input id="bg" type="range" min="0" max="100" step="5" value="80"></label>
+    <label class="tick"><input id="showEn" type="checkbox"> أظهر الجملة الإنجليزية تحت</label>
+    <label class="tick"><input id="slang" type="checkbox" checked> بسّط العامية قبل الترجمة (أدق)</label>
+    <fieldset><legend>لون الترجمة الإنجليزية في اللعبة</legend>
+      <div class="chips" id="subColor">
+        <button type="button" data-v="white" aria-pressed="true">أبيض</button>
+        <button type="button" data-v="yellow" aria-pressed="false">أصفر</button>
+        <button type="button" data-v="any" aria-pressed="false">أي لون</button>
+      </div></fieldset>
+    <label>الحساسية <output id="thOut"></output>
+      <input id="th" type="range" min="-40" max="40" step="5" value="0"></label>
+    <p class="small">لو الترجمة الإنجليزية ما تنقرأ زين: قرّب الجوال، خفّف إضاءة الغرفة، أو غيّر الحساسية.</p>
+    <label>السرعة
+      <select id="speed">
+        <option value="400">سريع جداً (يسخن الجهاز)</option>
+        <option value="700" selected>عادي</option>
+        <option value="1200">موفر للبطارية</option>
+      </select></label>
+    <div class="peek"><span>اللي يشوفه البرنامج:</span><canvas id="peek" width="300" height="70"></canvas></div>
+    <button class="big" value="ok">تم</button>
+  </form>
+</dialog>
+
+<!-- Log sheet -->
+<dialog id="log">
+  <form method="dialog" class="sheet">
+    <h2>سجل الحوارات</h2>
+    <p id="sum" class="small"></p>
+    <ol id="lines"></ol>
+    <div class="row">
+      <button id="copyLog" type="button" class="ghost">نسخ الكل</button>
+      <button id="clearLog" type="button" class="ghost">مسح السجل</button>
+    </div>
+    <button class="big" value="ok">إغلاق</button>
+  </form>
+</dialog>
+
+<script src="vendor/tesseract.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
