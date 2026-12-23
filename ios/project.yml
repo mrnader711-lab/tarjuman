@@ -1,0 +1,44 @@
+name: Tarjuman
+options:
+  bundleIdPrefix: com.tarjuman
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: ""
+targets:
+  Tarjuman:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - path: Core/Sources/TarjumanCore
+        group: Core
+    dependencies:
+      - target: Broadcast
+    scheme: {}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tarjuman.app
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_FILE: App/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+  Broadcast:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Broadcast
+      - path: Core/Sources/TarjumanCore
+        group: Core
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tarjuman.app.broadcast
+        INFOPLIST_FILE: Broadcast/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        APPLICATION_EXTENSION_API_ONLY: YES

@@ -1,0 +1,57 @@
+name: iOS app
+
+on:
+  push:
+    branches: [main]
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test the screen-reading logic
+        working-directory: ios/Core
+        run: swift test
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build (unsigned)
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild -project Tarjuman.xcodeproj -scheme Tarjuman -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tail -n 80
+
+      - name: Package IPA
+        working-directory: ios
+        run: |
+          rm -rf Payload Tarjuman.ipa
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Tarjuman.app Payload/
+          ls Payload/Tarjuman.app/PlugIns
+          zip -qry Tarjuman.ipa Payload
+          ls -la Tarjuman.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tarjuman-ipa
+          path: ios/Tarjuman.ipa
+
+      - name: Publish as the "latest" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ios-latest -y --cleanup-tag || true
+          gh release create ios-latest ios/Tarjuman.ipa --title "ترجمان للآيفون والآيباد" \
+            --notes "ثبّت الملف Tarjuman.ipa على جوالك ببرنامج Sideloadly من اللابتوب. شرح التثبيت في README."
