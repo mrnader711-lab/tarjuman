@@ -1,0 +1,31 @@
+# Builds the ترجمان iPhone/iPad app as an unsigned .ipa on Codemagic's Macs.
+# Install the .ipa with Sideloadly, which signs it with your own Apple ID.
+workflows:
+  tarjuman-ios:
+    name: ترجمان iOS
+    instance_type: mac_mini_m2
+    max_build_duration: 40
+    environment:
+      xcode: latest
+    scripts:
+      - name: Test the screen-reading logic
+        script: cd ios/Core && swift test
+      - name: Generate Xcode project
+        script: |
+          brew install xcodegen
+          cd ios && xcodegen generate
+      - name: Build (unsigned)
+        script: |
+          set -o pipefail
+          cd ios
+          xcodebuild -project Tarjuman.xcodeproj -scheme Tarjuman -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tail -n 80
+      - name: Package IPA
+        script: |
+          cd ios
+          rm -rf Payload Tarjuman.ipa && mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Tarjuman.app Payload/
+          zip -qry Tarjuman.ipa Payload
+    artifacts:
+      - ios/Tarjuman.ipa
